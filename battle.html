@@ -3,25 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>MOBA Practice Arena</title>
+  <title>MOBA 3D Practice Arena</title>
   <link rel="stylesheet" href="battle.css">
+  <script src="https://cloudflare.com"></script>
 </head>
 <body>
 
-  <canvas id="gameCanvas"></canvas>
+  <!-- พื้นที่แสดงผล 3D -->
+  <div id="canvas3d" style="width:100vw; height:100dvh; display:block;"></div>
+
+  <!-- ป้ายชื่อและหลอดเลือด 3D ลอยตามหัวตัวละคร -->
+  <div id="hero-tag" style="position:fixed; pointer-events:none; transform:translate(-50%, -100%); text-align:center;">
+    <div style="font-size:13px; font-weight:bold; text-shadow:1px 1px 2px #000;">Sora</div>
+    <div style="display:flex; align-items:center; gap:4px; background:rgba(0,0,0,0.6); padding:2px 6px; border-radius:10px; border:1px solid #334155;">
+      <span style="background:#0f172a; color:#fff; font-size:10px; padding:1px 5px; border-radius:50%; border:1px solid #94a3b8;">1</span>
+      <div style="width:64px; height:7px; background:#22c55e; border-radius:3px;"></div>
+    </div>
+  </div>
 
   <div id="hud">
     <!-- ซ้ายบน: มินิแม็ป & ร้านค้า -->
-    <div class="minimap interactive" onclick="showMsg('เปิดแผนที่ใหญ่')">[ มินิแม็ป 5v5 ]</div>
+    <div class="minimap-box interactive" onclick="showMsg('เปิดแผนที่ใหญ่')">
+      <canvas id="minimapCanvas" width="160" height="160"></canvas>
+    </div>
     <div class="shop-btn interactive" onclick="showMsg('เปิดร้านค้าไอเทม')">🛒<br>0</div>
 
-    <!-- ขวาบน: เวลา สกอร์ FPS ตั้งค่า -->
+    <!-- ขวาบน: เวลา สกอร์ FPS ตั้งค่า & หยุดชั่วคราว -->
     <div class="top-bar">
       <div class="score-box">⏱ 00:05 | <span style="color:#38bdf8">0</span> vs <span style="color:#f87171">0</span></div>
-      <div class="score-box" style="color:#4ade80">FPS 60</div>
+      <div class="score-box" style="color:#4ade80">3D | 60 FPS</div>
       <div class="sys-btn interactive" onclick="window.location.href='index.html'">ออก</div>
       <div class="sys-btn interactive" onclick="showMsg('ตั้งค่าในเกม')">⚙️</div>
     </div>
+    <div class="pause-btn interactive" onclick="showMsg('หยุดเกมชั่วคราว')">||</div>
 
     <!-- แถบขวา: ปุ่มสื่อสาร -->
     <div class="right-comms">
@@ -35,175 +49,26 @@
       <div id="joystick-knob"></div>
     </div>
 
-    <!-- ล่างกลาง: สเปล -->
+    <!-- ล่างกลาง: Recall, Recovery+, Execute -->
     <div class="spell-row">
-      <div class="spell-btn interactive" onclick="recallHome()">Recall<br>(กลับฐาน)</div>
-      <div class="spell-btn interactive" onclick="showMsg('ใช้ Recovery+ ฟื้นฟูเลือด')">Recovery+</div>
-      <div class="spell-btn interactive" onclick="triggerSkill('Execute (ประหาร)')">Execute</div>
+      <div class="spell-btn interactive" onclick="recallHome()">Recall</div>
+      <div class="spell-btn interactive" onclick="triggerSkill('Recovery+')">Recovery+</div>
+      <div class="spell-btn interactive" onclick="triggerSkill('Execute')">Execute</div>
     </div>
 
-    <!-- ขวาล่าง: สกิล & โจมตี -->
+    <!-- ขวาล่าง: ปุ่มสกิล & โจมตี -->
     <div class="action-cluster">
+      <div class="btn-sprint interactive" onclick="sprintBoost()">เพิ่มความเร็ว</div>
       <div class="skill-1 interactive" onclick="triggerSkill('สกิล 1')">สกิล 1</div>
       <div class="skill-2 interactive" onclick="triggerSkill('สกิล 2')">สกิล 2</div>
-      <div class="skill-3 interactive" onclick="triggerSkill('อัลติ (สกิล 3)')">อัลติ</div>
+      <div class="skill-3 interactive" onclick="triggerSkill('อัลติ')">อัลติ</div>
       <div class="btn-minion interactive" onclick="triggerSkill('ตีครีป')">ครีป</div>
       <div class="btn-tower interactive" onclick="triggerSkill('ตีป้อม')">ป้อม</div>
-      <div class="btn-atk interactive" onclick="triggerSkill('โจมตีปกติ')">โจมตี</div>
+      <div class="btn-atk interactive" onclick="triggerSkill('โจมตี')">โจมตี</div>
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // ข้อมูลแผนที่และตัวละคร (Sora)
-    const mapSize = 2400;
-    const player = { x: 450, y: 1950, radius: 24, speed: 5, name: 'Sora', lv: 1, hp: 100 };
-    const tower = { x: 350, y: 1850, radius: 42 };
-    let effects = [];
-    let statusText = "ลากจอยสติ๊กซ้ายล่างเพื่อลองเดินในแม็ป";
-
-    // ระบบจอยสติ๊ก
-    const joyZone = document.getElementById('joystick-zone');
-    const joyKnob = document.getElementById('joystick-knob');
-    let joyActive = false, moveX = 0, moveY = 0;
-
-    function handleJoy(e) {
-      e.preventDefault();
-      const rect = joyZone.getBoundingClientRect();
-      const touch = e.touches ? e.touches[0] : e;
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const maxDist = rect.width / 2;
-
-      let dx = touch.clientX - centerX;
-      let dy = touch.clientY - centerY;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist > maxDist) {
-        dx = (dx / dist) * maxDist;
-        dy = (dy / dist) * maxDist;
-      }
-
-      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      moveX = dx / maxDist;
-      moveY = dy / maxDist;
-    }
-
-    joyZone.addEventListener('touchstart', (e) => { joyActive = true; handleJoy(e); });
-    joyZone.addEventListener('touchmove', (e) => { if (joyActive) handleJoy(e); });
-    joyZone.addEventListener('touchend', () => {
-      joyActive = false; moveX = 0; moveY = 0;
-      joyKnob.style.transform = 'translate(-50%, -50%)';
-    });
-
-    // ฟังก์ชันสกิลและกลับฐาน
-    function triggerSkill(name) {
-      statusText = "ใช้: " + name;
-      effects.push({ x: player.x, y: player.y, r: 30, maxR: 130, alpha: 1 });
-    }
-
-    function recallHome() {
-      player.x = 450; player.y = 1950;
-      statusText = "วาร์ปกลับฐานเรียบร้อย!";
-    }
-
-    function showMsg(msg) { statusText = msg; }
-
-    // ลูปวาดกราฟิกแม็ปและตัวละคร
-    function gameLoop() {
-      player.x = Math.max(40, Math.min(mapSize - 40, player.x + moveX * player.speed));
-      player.y = Math.max(40, Math.min(mapSize - 40, player.y + moveY * player.speed));
-
-      const camX = player.x - canvas.width / 2;
-      const camY = player.y - canvas.height / 2;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.save();
-      ctx.translate(-camX, -camY);
-
-      // พื้นหญ้าแม็ปและเส้นตารางอ้างอิงระยะเดิน
-      ctx.fillStyle = '#1e3a2f';
-      ctx.fillRect(0, 0, mapSize, mapSize);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i <= mapSize; i += 120) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, mapSize); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(mapSize, i); ctx.stroke();
-      }
-
-      // เลนกลาง
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 160;
-      ctx.beginPath();
-      ctx.moveTo(200, 2200);
-      ctx.lineTo(2200, 200);
-      ctx.stroke();
-
-      // แม่น้ำตรงกลางแม็ป
-      ctx.strokeStyle = '#0369a1';
-      ctx.lineWidth = 140;
-      ctx.beginPath();
-      ctx.moveTo(200, 200);
-      ctx.lineTo(2200, 2200);
-      ctx.stroke();
-
-      // ป้อมปราการฝั่งเรา
-      ctx.fillStyle = '#0284c7';
-      ctx.beginPath(); ctx.arc(tower.x, tower.y, tower.radius, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4; ctx.stroke();
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(tower.x - 45, tower.y - 62, 90, 10);
-
-      // เอฟเฟกต์วงสกิล
-      effects.forEach((ef, idx) => {
-        ctx.strokeStyle = `rgba(56, 189, 248, ${ef.alpha})`;
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2); ctx.stroke();
-        ef.r += 6; ef.alpha -= 0.05;
-        if (ef.alpha <= 0) effects.splice(idx, 1);
-      });
-
-      // ตัวละคร Sora
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
-
-      // ชื่อและหลอดเลือดบนหัวตัวละคร
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(player.name, player.x, player.y - 46);
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(player.x - 36, player.y - 38, 72, 8);
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(player.x - 44, player.y - 34, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.font = '11px sans-serif';
-      ctx.fillText(player.lv, player.x - 44, player.y - 30);
-
-      ctx.restore();
-
-      // ข้อความแจ้งสถานะด้านบนกลางจอ
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(canvas.width / 2 - 170, 15, 340, 32);
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(statusText, canvas.width / 2, 36);
-
-      requestAnimationFrame(gameLoop);
-    }
-
-    gameLoop();
-  </script>
+  <!-- เชื่อมต่อไฟล์ระบบ 3D -->
+  <script src="battle.js"></script>
 </body>
 </html>
