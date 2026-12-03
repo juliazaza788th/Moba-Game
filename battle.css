@@ -1,0 +1,125 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: white; touch-action: none; }
+
+#gameCanvas { display: block; width: 100vw; height: 100dvh; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+
+.interactive { pointer-events: auto; cursor: pointer; }
+.interactive:active { transform: scale(0.92); }
+
+.minimap {
+  position: absolute; top: 1.5vh; left: 1.5vw;
+  width: clamp(110px, 22vh, 175px); height: clamp(110px, 22vh, 175px);
+  background: rgba(15, 23, 42, 0.85); border: 2px solid #64748b; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8;
+}
+
+.shop-btn {
+  position: absolute; top: calc(2.5vh + clamp(110px, 22vh, 175px)); left: 1.5vw;
+  width: clamp(46px, 8vh, 64px); height: clamp(54px, 9.5vh, 74px);
+  background: rgba(180, 83, 9, 0.85); border: 2px solid #fcd34d; border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: clamp(11px, 1.8vh, 14px); font-weight: bold;
+}
+
+.top-bar {
+  position: absolute; top: 1.5vh; right: 1.5vw;
+  display: flex; align-items: center; gap: 1vw;
+}
+
+.score-box {
+  background: rgba(0, 0, 0, 0.65); border: 1px solid #475569; border-radius: 8px;
+  padding: 0.8vh 1.4vw; font-size: clamp(11px, 1.8vh, 15px); text-align: center;
+}
+
+.sys-btn {
+  width: clamp(32px, 5.5vh, 44px); height: clamp(32px, 5.5vh, 44px);
+  background: rgba(30, 41, 59, 0.85); border: 1px solid #94a3b8; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+}
+
+.right-comms {
+  position: absolute; top: 12vh; right: 1.5vw;
+  display: flex; flex-direction: column; gap: 1.5vh;
+}
+
+.comm-circle {
+  width: clamp(36px, 6vh, 48px); height: clamp(36px, 6vh, 48px);
+  background: rgba(15, 23, 42, 0.8); border: 1px solid #38bdf8; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold;
+}
+
+#joystick-zone {
+  position: absolute; bottom: 4vh; left: 4vw;
+  width: clamp(120px, 24vh, 180px); height: clamp(120px, 24vh, 180px);
+  background: rgba(255, 255, 255, 0.08); border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 50%; pointer-events: auto;
+}
+
+#joystick-knob {
+  position: absolute; top: 50%; left: 50%;
+  width: 38%; height: 38%;
+  background: rgba(56, 189, 248, 0.8); border: 2px solid #bae6fd; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+
+.spell-row {
+  position: absolute; bottom: 2.5vh; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 1.5vw;
+}
+
+.spell-btn {
+  width: clamp(46px, 8.5vh, 66px); height: clamp(46px, 8.5vh, 66px);
+  border-radius: 50%; background: #1e3a8a; border: 2px solid #93c5fd;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(10px, 1.5vh, 13px); font-weight: bold; text-align: center;
+}
+
+.action-cluster {
+  position: absolute; bottom: 2.5vh; right: 2.5vw;
+  width: clamp(220px, 42vh, 330px); height: clamp(220px, 42vh, 330px);
+}
+
+.btn-atk {
+  position: absolute; bottom: 0; right: 0;
+  width: 34%; height: 34%; border-radius: 50%;
+  background: radial-gradient(#f59e0b, #b45309); border: 3px solid #fef08a;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: clamp(12px, 2vh, 16px);
+}
+
+.btn-minion {
+  position: absolute; bottom: 2%; right: 38%;
+  width: 19%; height: 19%; border-radius: 50%;
+  background: #334155; border: 2px solid #cbd5e1;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+
+.btn-tower {
+  position: absolute; bottom: 38%; right: 2%;
+  width: 19%; height: 19%; border-radius: 50%;
+  background: #334155; border: 2px solid #cbd5e1;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+
+.skill-1 {
+  position: absolute; bottom: 8%; left: 10%;
+  width: 25%; height: 25%; border-radius: 50%;
+  background: #0284c7; border: 2px solid #7dd3fc;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
+}
+
+.skill-2 {
+  position: absolute; top: 32%; left: 26%;
+  width: 25%; height: 25%; border-radius: 50%;
+  background: #0284c7; border: 2px solid #7dd3fc;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
+}
+
+.skill-3 {
+  position: absolute; top: 6%; right: 26%;
+  width: 26%; height: 26%; border-radius: 50%;
+  background: #7c3aed; border: 2px solid #ddd6fe;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
+}
