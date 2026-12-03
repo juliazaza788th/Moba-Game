@@ -19,6 +19,122 @@ const spawnPos = { x: 50 * METER, y: 155 * METER };
 const player = {
   x: spawnPos.x, y: spawnPos.y,
   radius: 0.9 * METER,
+  speed: 6.5, angle: 0, walkCycle: 0,
+  inBush: false, name: 'Sora', lv: 1
+};
+
+// ป้อมปราการทั้ง 2 ฝั่ง
+const towers = [
+  { x: 42 * METER, y: 158 * METER, r: 2.1 * METER, team: 'blue' },
+  { x: 78 * METER, y: 122 * METER, r: 2.1 * METER, team: 'blue' },
+  { x: 24 * METER, y: 95 * METER,  r: 2.1 * METER, team: 'blue' },
+  { x: 105 * METER, y: 176 * METER, r: 2.1 * METER, team: 'blue' },
+  { x: 122 * METER, y: 78 * METER, r: 2.1 * METER, team: 'red' },
+  { x: 158 * METER, y: 42 * METER, r: 2.1 * METER, team: 'red' }
+];
+
+// มอนสเตอร์ป่าทั้งหมด (บัฟฟ้า 2, บัฟแดง 2, มังกรและดาร์กสเลเยอร์ 2)
+const jungleMonsters = [
+  { x: 48 * METER, y: 82 * METER, r: 1.6 * METER, hp: 100, maxHp: 100, type: 'blue', name: 'บัฟฟ้า (ป่าบน)' },
+  { x: 118 * METER, y: 152 * METER, r: 1.6 * METER, hp: 100, maxHp: 100, type: 'blue', name: 'บัฟฟ้า (ป่าล่าง)' },
+  { x: 152 * METER, y: 118 * METER, r: 1.6 * METER, hp: 100, maxHp: 100, type: 'red', name: 'บัฟแดง (ป่าขวา)' },
+  { x: 82 * METER, y: 48 * METER, r: 1.6 * METER, hp: 100, maxHp: 100, type: 'red', name: 'บัฟแดง (ป่าบนขวา)' },
+  { x: 72 * METER, y: 72 * METER, r: 2.2 * METER, hp: 200, maxHp: 200, type: 'boss', name: 'ดาร์กสเลเยอร์' },
+  { x: 128 * METER, y: 128 * METER, r: 2.2 * METER, hp: 200, maxHp: 200, type: 'boss', name: 'มังกร Abyssal' }
+];
+
+// พุ่มหญ้าล่องหนตามจุดยุทธศาสตร์ (เดินเข้าไปแล้วตัวละครจะโปร่งแสงซ่อนตัว)
+const bushes = [
+  { x: 85 * METER, y: 108 * METER, r: 3.5 * METER },  // พุ่มริมเลนกลางฝั่งเรา
+  { x: 115 * METER, y: 92 * METER, r: 3.5 * METER },  // พุ่มริมเลนกลางฝั่งศัตรู
+  { x: 64 * METER, y: 80 * METER, r: 3.2 * METER },   // พุ่มแม่น้ำบน
+  { x: 136 * METER, y: 120 * METER, r: 3.2 * METER }, // พุ่มแม่น้ำล่าง
+  { x: 22 * METER, y: 65 * METER, r: 3.5 * METER },   // พุ่มเลนบน
+  { x: 135 * METER, y: 178 * METER, r: 3.5 * METER }  // พุ่มเลนล่าง
+];
+
+// ฮิตบ็อกซ์กำแพงหินกั้นโซนป่า
+const barriers = [
+  { x: 38 * METER, y: 65 * METER, r: 6.5 * METER },
+  { x: 65 * METER, y: 92 * METER, r: 6.0 * METER },
+  { x: 36 * METER, y: 105 * METER, r: 5.0 * METER },
+  { x: 95 * METER, y: 135 * METER, r: 6.0 * METER },
+  { x: 135 * METER, y: 162 * METER, r: 6.5 * METER },
+  { x: 95 * METER, y: 164 * METER, r: 5.0 * METER },
+  { x: 135 * METER, y: 65 * METER, r: 6.5 * METER },
+  { x: 162 * METER, y: 135 * METER, r: 6.5 * METER }
+];
+
+// ต้นไม้ตกแต่งป่ารอบเนินหินบาเรีย
+const trees = [];
+barriers.forEach(b => {
+  for (let i = 0; i < 6; i++) {
+    const ang = (Math.PI * 2 / 6) * i;
+    trees.push({
+      x: b.x + Math.cos(ang) * (b.r - 1.5 * METER),
+      y: b.y + Math.sin(ang) * (b.r - 1.5 * METER)
+    });
+  }
+});
+
+let effects = [];
+let statusText = "แม็ป 200x200 ม. | มีบัฟฟ้า บัฟแดง มังกร และพุ่มหญ้าล่องหน";
+
+// ระบบจอยสติ๊กควบคุมการเดิน
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+let joyActive = false, moveX = 0, moveY = 0;
+
+function handleJoy(e) {
+  e.preventDefault();
+  const rect = joyZone.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const maxDist = rect.width / 2;
+
+  let dx = touch.clientX - centerX;
+  let dy = touch.clientY - centerY;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist > maxDist) {
+    dx = (dx / dist) * maxDist;
+    dy = (dy / dist) * maxDist;
+  }
+
+  joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  moveX = dx / maxDist;
+  moveY = dy / maxDist;
+}
+
+joyZone.addEventListener('touchstart', (e) => { joyActive = true; handleJoy(e); });
+joyZone.addEventListener('touchmove', (e) => { if (joyActive) handleJoy(e); });
+joyZone.addEventListener('touchend', () => {
+  joyActive = false; moveX = 0; moveY = 0;
+  joyKnob.style.transform = 'translate(-50%, -50%)';
+});
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const miniCanvas = document.getElementById('minimapCanvas');
+const miniCtx = miniCanvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// มาตราส่วน 200x200 เมตร (1 เมตร = 20 พิกเซล -> 4000x4000 px)
+const METER = 20;
+const mapSize = 200 * METER;
+
+// จุดเกิดทีมฝั่งเรา (ซ้ายล่าง: x=50m, y=155m)
+const spawnPos = { x: 50 * METER, y: 155 * METER };
+const player = {
+  x: spawnPos.x, y: spawnPos.y,
+  radius: 0.9 * METER,
   speed: 6.5, angle: 0, walkCycle: 0, name: 'Sora', lv: 1
 };
 
