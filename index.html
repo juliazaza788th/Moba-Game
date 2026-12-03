@@ -91,3 +91,29 @@
 
 </body>
 </html>
+  <!-- หน้าต่างเลือกโหมดฝึกซ้อม (ซ่อนไว้ก่อน กดโหมดปกติถึงจะขึ้น) -->
+  <div id="mode-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center;">
+    <div style="background:#1e293b; border:2px solid #38bdf8; border-radius:16px; padding:24px; width:clamp(280px, 40vw, 450px); text-align:center;">
+      <h2 style="color:#38bdf8; margin-bottom:16px;">เลือกโหมดการเล่น</h2>
+      <button onclick="window.location.href='battle.html'" style="width:100%; padding:16px; margin-bottom:12px; background:#f59e0b; border:2px solid #fef08a; border-radius:10px; font-size:18px; font-weight:bold; cursor:pointer;">
+        🎯 โหมดฝึกซ้อม (เข้าลองเดินในแม็ป)
+      </button>
+      <button onclick="document.getElementById('mode-modal').style.display='none'" style="width:100%; padding:12px; background:#475569; border:none; border-radius:10px; color:white; font-size:15px; cursor:pointer;">
+        ยกเลิก
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function clickBtn(name) {
+      if (name === 'โหมดปกติ') {
+        document.getElementById('mode-modal').style.display = 'flex';
+      } else {
+        alert("คุณกดปุ่ม: " + name);
+      }
+    }
+
+    function startMatch() {
+      alert("กำลังเข้าสู่โหมด RANKED!");
+    }
+  </script>
