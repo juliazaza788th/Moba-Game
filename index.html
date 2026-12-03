@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOBA Lobby Prototype</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100vh;
+    }
+    /* แถบข้อมูลด้านบน */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 20px;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    /* พื้นที่แสดงตัวละครตรงกลาง */
+    .hero-area {
+      text-align: center;
+    }
+    .hero-box {
+      width: 140px;
+      height: 180px;
+      margin: 0 auto 15px;
+      background: #38bdf8;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #0f172a;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+    }
+    /* ปุ่มเริ่มเกมด้านล่าง */
+    .footer {
+      padding: 20px;
+      text-align: center;
+    }
+    .btn-play {
+      background: #f59e0b;
+      color: #000;
+      border: none;
+      padding: 15px 50px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-play:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ส่วนบน -->
+  <div class="header">
+    <div>👤 ผู้เล่น: มือใหม่หัดสร้าง (Lv.1)</div>
+    <div>💰 ทอง: 1,000</div>
+  </div>
+
+  <!-- ส่วนกลาง -->
+  <div class="hero-area">
+    <div class="hero-box" id="heroDisplay">ฮีโร่: นักดาบ</div>
+    <button onclick="changeHero()">เปลี่ยนตัวละคร 🔄</button>
+  </div>
+
+  <!-- ส่วนล่าง -->
+  <div class="footer">
+    <button class="btn-play" onclick="startGame()">เริ่มจับคู่ (PLAY)</button>
+  </div>
+
+  <script>
+    const heroes = ["ฮีโร่: นักดาบ", "ฮีโร่: นักเวท", "ฮีโร่: แครี่"];
+    let currentIndex = 0;
+
+    // ฟังก์ชันเปลี่ยนตัวละครในหน้าล็อบบี้
+    function changeHero() {
+      currentIndex = (currentIndex + 1) % heroes.length;
+      document.getElementById("heroDisplay").innerText = heroes[currentIndex];
+    }
+
+    // ฟังก์ชันจำลองการกดเริ่มเกม
+    function startGame() {
+      alert("กำลังเข้าสู่สนามรบด้วย " + heroes[currentIndex] + "!");
+      // ขั้นตอนต่อไป: ใส่คำสั่ง window.location.href = 'battle.html'; เพื่อย้ายไปหน้าฉากต่อสู้
+    }
+  </script>
+
+</body>
+</html>
