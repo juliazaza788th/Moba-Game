@@ -2,194 +2,80 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MOBA Lobby Wireframe</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body {
-      background: #1e293b;
-      color: white;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      position: relative;
-      user-select: none;
-    }
-
-    /* พื้นหลังตัวละครตรงกลาง (รูปทรงเรขาคณิตจำลอง) */
-    .hero-center {
-      position: absolute;
-      top: 50%; left: 45%;
-      transform: translate(-50%, -50%);
-      width: 180px; height: 240px;
-      background: rgba(56, 189, 248, 0.2);
-      border: 2px dashed #38bdf8;
-      border-radius: 16px;
-      display: flex; align-items: center; justify-content: center;
-      text-align: center; font-size: 14px; color: #7dd3fc;
-    }
-
-    /* มุมซ้ายบน: โปรไฟล์ */
-    .profile-box {
-      position: absolute; top: 12px; left: 12px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .avatar {
-      width: 52px; height: 52px;
-      background: #f59e0b; border: 2px solid #fef08a; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-size: 11px; color: #000; font-weight: bold;
-    }
-
-    /* แถบซ้าย: รายชื่อเพื่อน */
-    .friend-list {
-      position: absolute; top: 80px; left: 12px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .friend-circle {
-      width: 38px; height: 38px;
-      background: #334155; border: 1px solid #94a3b8; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; font-size: 10px;
-    }
-
-    /* มุมขวาบน: ค่าเงินและตั้งค่า */
-    .top-right {
-      position: absolute; top: 12px; right: 12px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .currency {
-      background: rgba(0, 0, 0, 0.5); border: 1px solid #475569;
-      padding: 6px 14px; border-radius: 20px; font-size: 12px;
-    }
-    .icon-sq {
-      width: 32px; height: 32px; background: #475569; border-radius: 6px;
-      display: flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer;
-    }
-
-    /* ฝั่งขวา: กิจกรรม, Valor Pass, ร้านค้า */
-    .right-panel {
-      position: absolute; top: 65px; right: 12px;
-      display: flex; gap: 10px;
-    }
-    .event-circles {
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .circle-btn {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: #0284c7; border: 2px solid #bae6fd;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 10px; text-align: center; cursor: pointer;
-    }
-    .banners {
-      display: flex; flex-direction: column; gap: 8px; width: 170px;
-    }
-    .banner-lg {
-      height: 60px; background: #0f766e; border: 1px solid #5eead4; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
-    }
-    .banner-md {
-      height: 42px; background: #3730a3; border: 1px solid #a5b4fc; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
-    }
-    .banner-row { display: flex; gap: 8px; }
-    .banner-sm {
-      flex: 1; height: 45px; background: #4338ca; border: 1px solid #818cf8; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer;
-    }
-
-    /* เหนือแถบล่างซ้าย: ช่องแชท */
-    .chat-box {
-      position: absolute; bottom: 68px; left: 12px;
-      width: 240px; height: 28px;
-      background: rgba(0, 0, 0, 0.5); border-left: 3px solid #38bdf8;
-      display: flex; align-items: center; padding-left: 8px; font-size: 11px; color: #cbd5e1;
-    }
-
-    /* แถบเมนูด้านล่าง */
-    .bottom-bar {
-      position: absolute; bottom: 0; left: 0; width: 100%; height: 58px;
-      background: rgba(15, 23, 42, 0.9); border-top: 1px solid #334155;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
-    }
-    .menu-group { display: flex; gap: 8px; align-items: center; }
-    .menu-btn {
-      padding: 8px 12px; background: #334155; border: 1px solid #64748b; border-radius: 6px;
-      font-size: 12px; cursor: pointer;
-    }
-    .mode-diamond {
-      width: 44px; height: 44px; background: #2563eb; border: 2px solid #93c5fd;
-      border-radius: 8px; display: flex; align-items: center; justify-content: center;
-      font-size: 10px; text-align: center; cursor: pointer;
-    }
-    .btn-ranked {
-      height: 46px; padding: 0 24px;
-      background: linear-gradient(90deg, #d97706, #f59e0b);
-      border: 2px solid #fef08a; border-radius: 8px;
-      color: #000; font-weight: bold; font-size: 14px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    button:active, .menu-btn:active, .btn-ranked:active { transform: scale(0.95); }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MOBA Lobby Adaptive</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ตัวละครตรงกลาง -->
-  <div class="hero-center" id="heroModel" onclick="clickBtn('เปลี่ยนสกิน/ตัวละคร')">
-    [ พื้นที่แสดงโมเดลฮีโร่ ]<br>แตะเพื่อทดสอบ
+  <!-- แจ้งเตือนหมุนจอ -->
+  <div id="rotate-warning">
+    <h2 style="color: #f59e0b; margin-bottom: 10px;">🔄 กรุณาหมุนแท็บเล็ต/มือถือเป็นแนวนอน</h2>
+    <p style="color: #94a3b8;">เพื่อแสดงผลหน้าล็อบบี้เกมได้เต็มหน้าจอ</p>
   </div>
 
-  <!-- ซ้ายบน: โปรไฟล์ -->
-  <div class="profile-box">
-    <div class="avatar" onclick="clickBtn('หน้าโปรไฟล์')">โปรไฟล์</div>
-  </div>
-
-  <!-- ซ้ายกลาง: เพื่อน -->
-  <div class="friend-list">
-    <div class="friend-circle" onclick="clickBtn('เพื่อน 1')">เพื่อน</div>
-    <div class="friend-circle" onclick="clickBtn('เพื่อน 2')">เพื่อน</div>
-    <div class="friend-circle" onclick="clickBtn('ชวนเพื่อน')">+ชวน</div>
-  </div>
-
-  <!-- ขวาบน: ทอง คูปอง ตั้งค่า -->
-  <div class="top-right">
-    <div class="currency">🟡 ทอง: 643k</div>
-    <div class="currency">💎 คูปอง: 181</div>
-    <div class="icon-sq" onclick="clickBtn('กล่องจดหมาย')">จดหมาย</div>
-    <div class="icon-sq" onclick="clickBtn('ตั้งค่า')">ตั้งค่า</div>
-  </div>
-
-  <!-- ฝั่งขวา: กิจกรรม & ร้านค้า -->
-  <div class="right-panel">
-    <div class="event-circles">
-      <div class="circle-btn" onclick="clickBtn('สกินฟรี')">สกินฟรี</div>
-      <div class="circle-btn" onclick="clickBtn('จับคู่กิจกรรม')">จับคู่</div>
-      <div class="circle-btn" onclick="clickBtn('กลับมาแล้ว')">กิจกรรม</div>
+  <!-- พื้นที่เกมปรับขนาดอัตโนมัติ -->
+  <div id="viewport">
+    <!-- ตัวละครตรงกลาง -->
+    <div class="hero-center" onclick="clickBtn('เปลี่ยนสกิน/ตัวละคร')">
+      <strong>[ โมเดลฮีโร่ 3D ]</strong><br><br>แตะเพื่อเปลี่ยนตัวละคร
     </div>
-    <div class="banners">
-      <div class="banner-lg" onclick="clickBtn('หน้ารวมกิจกรรม')">หน้ารวมกิจกรรม</div>
-      <div class="banner-md" onclick="clickBtn('Valor Pass')">Valor Pass</div>
-      <div class="banner-row">
-        <div class="banner-sm" onclick="clickBtn('ร้านค้า')">ร้านค้า</div>
-        <div class="banner-sm" onclick="clickBtn('Treasure')">Treasure</div>
+
+    <!-- ซ้ายบน: โปรไฟล์ -->
+    <div class="profile-box">
+      <div class="avatar" onclick="clickBtn('หน้าโปรไฟล์')">โปรไฟล์</div>
+      <div class="player-info">ผู้เล่น: มือใหม่หัดสร้าง<br><span style="color:#f59e0b; font-size:0.85em;">แรงก์: Diamond I</span></div>
+    </div>
+
+    <!-- ซ้ายกลาง: เพื่อน -->
+    <div class="friend-list">
+      <div class="friend-circle" onclick="clickBtn('เพื่อน 1')">เพื่อน</div>
+      <div class="friend-circle" onclick="clickBtn('เพื่อน 2')">เพื่อน</div>
+      <div class="friend-circle" onclick="clickBtn('ชวนเพื่อน')">+ชวน</div>
+    </div>
+
+    <!-- ขวาบน: ทอง คูปอง ตั้งค่า -->
+    <div class="top-right">
+      <div class="currency">🟡 643k</div>
+      <div class="currency">💎 181</div>
+      <div class="icon-sq" onclick="clickBtn('กล่องจดหมาย')">จดหมาย</div>
+      <div class="icon-sq" onclick="clickBtn('ตั้งค่า')">ตั้งค่า</div>
+    </div>
+
+    <!-- ฝั่งขวา: กิจกรรม & ร้านค้า -->
+    <div class="right-panel">
+      <div class="event-circles">
+        <div class="circle-btn" onclick="clickBtn('สกินฟรี')">สกินฟรี</div>
+        <div class="circle-btn" onclick="clickBtn('จับคู่กิจกรรม')">จับคู่</div>
+        <div class="circle-btn" onclick="clickBtn('กลับมาแล้ว')">กิจกรรม</div>
+      </div>
+      <div class="banners">
+        <div class="banner-lg" onclick="clickBtn('หน้ารวมกิจกรรม')">หน้ารวมกิจกรรม</div>
+        <div class="banner-md" onclick="clickBtn('Valor Pass')">Valor Pass</div>
+        <div class="banner-row">
+          <div class="banner-sm" onclick="clickBtn('ร้านค้า')">ร้านค้า</div>
+          <div class="banner-sm" onclick="clickBtn('Treasure')">Treasure</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- ช่องแชทโลก -->
-  <div class="chat-box" onclick="clickBtn('เปิดหน้าต่างแชท')">💬 แชทโลก: กดเพื่อพิมพ์ข้อความ...</div>
+    <!-- ช่องแชทโลก -->
+    <div class="chat-box" onclick="clickBtn('เปิดหน้าต่างแชท')">💬 แชทโลก: กดเพื่อพิมพ์ข้อความ...</div>
 
-  <!-- แถบเมนูด้านล่าง -->
-  <div class="bottom-bar">
-    <div class="menu-group">
-      <div class="menu-btn" onclick="clickBtn('คลัง')">คลัง</div>
-      <div class="menu-btn" onclick="clickBtn('ฮีโร่')">ฮีโร่</div>
-      <div class="menu-btn" onclick="clickBtn('จัดเตรียม')">จัดเตรียม</div>
-      <div class="menu-btn" onclick="clickBtn('ระบบอาชีพ')">ระบบอาชีพ</div>
-    </div>
+    <!-- แถบเมนูด้านล่าง -->
+    <div class="bottom-bar">
+      <div class="menu-group">
+        <div class="menu-btn" onclick="clickBtn('คลัง')">คลัง</div>
+        <div class="menu-btn" onclick="clickBtn('ฮีโร่')">ฮีโร่</div>
+        <div class="menu-btn" onclick="clickBtn('จัดเตรียม')">จัดเตรียม</div>
+        <div class="menu-btn" onclick="clickBtn('ระบบอาชีพ')">ระบบอาชีพ</div>
+      </div>
 
-    <div class="menu-group">
-      <div class="mode-diamond" onclick="clickBtn('โหมดปกติ')">โหมด<br>ปกติ</div>
-      <div class="mode-diamond" onclick="clickBtn('การแข่งขัน')">แข่ง<br>ขัน</div>
-      <div class="btn-ranked" onclick="startMatch()">RANKED (เริ่มเกม)</div>
+      <div class="menu-group">
+        <div class="mode-diamond" onclick="clickBtn('โหมดปกติ')">โหมด<br>ปกติ</div>
+        <div class="mode-diamond" onclick="clickBtn('การแข่งขัน')">แข่ง<br>ขัน</div>
+        <div class="btn-ranked" onclick="startMatch()">RANKED</div>
+      </div>
     </div>
   </div>
 
