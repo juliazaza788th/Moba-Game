@@ -3,82 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>MOBA 3D Practice Arena</title>
-  <link rel="stylesheet" href="battle.css">
-  <script src="https://cloudflare.com"></script>
-</head>
-<body>
+  <title>MOBA 3D Arena v3</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #1b382c; color: white; touch-action: none; }
+    #gameCanvas { display: block; width: 100vw; height: 100dvh; }
+    #hud { position: fixed; inset: 0; pointer-events: none; }
+    .interactive { pointer-events: auto; cursor: pointer; }
+    .interactive:active { transform: scale(0.92); }
 
-  <!-- พื้นที่แสดงผล 3D -->
-  <div id="canvas3d" style="width:100vw; height:100dvh; display:block;"></div>
+    .minimap-box {
+      position: absolute; top: 1.5vh; left: 1.5vw;
+      width: clamp(115px, 23vh, 175px); height: clamp(115px, 23vh, 175px);
+      border: 2px solid #94a3b8; border-radius: 10px; overflow: hidden;
+      background: #1b382c; box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+    #minimapCanvas { width: 100%; height: 100%; display: block; }
 
-  <!-- ป้ายชื่อและหลอดเลือด 3D ลอยตามหัวตัวละคร -->
-  <div id="hero-tag" style="position:fixed; pointer-events:none; transform:translate(-50%, -100%); text-align:center;">
-    <div style="font-size:13px; font-weight:bold; text-shadow:1px 1px 2px #000;">Sora</div>
-    <div style="display:flex; align-items:center; gap:4px; background:rgba(0,0,0,0.6); padding:2px 6px; border-radius:10px; border:1px solid #334155;">
-      <span style="background:#0f172a; color:#fff; font-size:10px; padding:1px 5px; border-radius:50%; border:1px solid #94a3b8;">1</span>
-      <div style="width:64px; height:7px; background:#22c55e; border-radius:3px;"></div>
-    </div>
-  </div>
+    .shop-btn {
+      position: absolute; top: calc(2.8vh + clamp(115px, 23vh, 175px)); left: 1.5vw;
+      width: clamp(46px, 8vh, 64px); height: clamp(54px, 9.5vh, 74px);
+      background: rgba(180, 83, 9, 0.9); border: 2px solid #fcd34d; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: clamp(11px, 1.8vh, 14px); font-weight: bold;
+    }
 
-  <div id="hud">
-    <!-- ซ้ายบน: มินิแม็ป & ร้านค้า -->
-    <div class="minimap-box interactive" onclick="showMsg('เปิดแผนที่ใหญ่')">
-      <canvas id="minimapCanvas" width="160" height="160"></canvas>
-    </div>
-    <div class="shop-btn interactive" onclick="showMsg('เปิดร้านค้าไอเทม')">🛒<br>0</div>
+    .top-bar { position: absolute; top: 1.5vh; right: 1.5vw; display: flex; align-items: center; gap: 1vw; }
+    .score-box { background: rgba(0, 0, 0, 0.65); border: 1px solid #475569; border-radius: 8px; padding: 0.8vh 1.2vw; font-size: clamp(11px, 1.7vh, 14px); }
+    .sys-btn { width: clamp(32px, 5.5vh, 42px); height: clamp(32px, 5.5vh, 42px); background: rgba(30, 41, 59, 0.85); border: 1px solid #94a3b8; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .pause-btn { position: absolute; top: 8.5vh; right: 7.5vw; width: clamp(32px, 5.2vh, 40px); height: clamp(32px, 5.2vh, 40px); border-radius: 50%; background: rgba(15, 23, 42, 0.85); border: 1px solid #64748b; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
 
-    <!-- ขวาบน: เวลา สกอร์ FPS ตั้งค่า & หยุดชั่วคราว -->
-    <div class="top-bar">
-      <div class="score-box">⏱ 00:05 | <span style="color:#38bdf8">0</span> vs <span style="color:#f87171">0</span></div>
-      <div class="score-box" style="color:#4ade80">3D | 60 FPS</div>
-      <div class="sys-btn interactive" onclick="window.location.href='index.html'">ออก</div>
-      <div class="sys-btn interactive" onclick="showMsg('ตั้งค่าในเกม')">⚙️</div>
-    </div>
-    <div class="pause-btn interactive" onclick="showMsg('หยุดเกมชั่วคราว')">||</div>
+    .right-comms { position: absolute; top: 14vh; right: 1.5vw; display: flex; flex-direction: column; gap: 1.5vh; }
+    .comm-circle { width: clamp(36px, 6vh, 46px); height: clamp(36px, 6vh, 46px); background: rgba(15, 23, 42, 0.8); border: 1px solid #38bdf8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 
-    <!-- แถบขวา: ปุ่มสื่อสาร -->
-    <div class="right-comms">
-      <div class="comm-circle interactive" onclick="showMsg('โจมตี!')">⚔️</div>
-      <div class="comm-circle interactive" onclick="showMsg('ระวัง!')">!</div>
-      <div class="comm-circle interactive" onclick="showMsg('แชททีม')">💬</div>
-    </div>
+    #joystick-zone { position: absolute; bottom: 4vh; left: 4vw; width: clamp(120px, 24vh, 180px); height: clamp(120px, 24vh, 180px); background: rgba(255, 255, 255, 0.08); border: 2px dashed rgba(255, 255, 255, 0.35); border-radius: 50%; pointer-events: auto; }
+    #joystick-knob { position: absolute; top: 50%; left: 50%; width: 38%; height: 38%; background: rgba(56, 189, 248, 0.85); border: 2px solid #bae6fd; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 
-    <!-- ซ้ายล่าง: จอยสติ๊กเดิน -->
-    <div id="joystick-zone">
-      <div id="joystick-knob"></div>
-    </div>
+    .spell-row { position: absolute; bottom: 2vh; left: 49%; transform: translateX(-50%); display: flex; gap: 1.2vw; }
+    .spell-btn { width: clamp(44px, 8vh, 62px); height: clamp(44px, 8vh, 62px); border-radius: 50%; background: #1e3a8a; border: 2px solid #93c5fd; display: flex; align-items: center; justify-content: center; font-size: clamp(9px, 1.4vh, 12px); font-weight: bold; text-align: center; }
 
-    <!-- ล่างกลาง: Recall, Recovery+, Execute -->
-    <div class="spell-row">
-      <div class="spell-btn interactive" onclick="recallHome()">Recall</div>
-      <div class="spell-btn interactive" onclick="triggerSkill('Recovery+')">Recovery+</div>
-      <div class="spell-btn interactive" onclick="triggerSkill('Execute')">Execute</div>
-    </div>
-
-    <!-- ขวาล่าง: ปุ่มสกิล & โจมตี -->
-    <div class="action-cluster">
-      <div class="btn-sprint interactive" onclick="sprintBoost()">เพิ่มความเร็ว</div>
-      <div class="skill-1 interactive" onclick="triggerSkill('สกิล 1')">สกิล 1</div>
-      <div class="skill-2 interactive" onclick="triggerSkill('สกิล 2')">สกิล 2</div>
-      <div class="skill-3 interactive" onclick="triggerSkill('อัลติ')">อัลติ</div>
-      <div class="btn-minion interactive" onclick="triggerSkill('ตีครีป')">ครีป</div>
-      <div class="btn-tower interactive" onclick="triggerSkill('ตีป้อม')">ป้อม</div>
-      <div class="btn-atk interactive" onclick="triggerSkill('โจมตี')">โจมตี</div>
-    </div>
-  </div>
-
-  <!-- เชื่อมต่อไฟล์ระบบ 3D -->
-  <script src="battle.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>MOBA 3D Practice Arena</title>
-  <link rel="stylesheet" href="battle.css">
+    .action-cluster { position: absolute; bottom: 2vh; right: 2vw; width: clamp(230px, 44vh, 340px); height: clamp(230px, 44vh, 340px); }
+    .btn-atk { position: absolute; bottom: 0; right: 0; width: 33%; height: 33%; border-radius: 50%; background: radial-gradient(#f59e0b, #b45309); border: 3px solid #fef08a; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: clamp(12px, 2vh, 16px); }
+    .btn-minion { position: absolute; bottom: 2%; right: 36%; width: 17%; height: 17%; border-radius: 50%; background: #334155; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+    .btn-tower { position: absolute; bottom: 36%; right: 2%; width: 17%; height: 17%; border-radius: 50%; background: #334155; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+    .btn-sprint { position: absolute; bottom: 31%; left: 26%; width: 18%; height: 18%; border-radius: 50%; background: #0f766e; border: 2px solid #5eead4; display: flex; align-items: center; justify-content: center; font-size: 9px; text-align: center; }
+    .skill-1 { position: absolute; bottom: 4%; left: 14%; width: 24%; height: 24%; border-radius: 50%; background: #0284c7; border: 2px solid #7dd3fc; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+    .skill-2 { position: absolute; top: 34%; left: 32%; width: 24%; height: 24%; border-radius: 50%; background: #0284c7; border: 2px solid #7dd3fc; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+    .skill-3 { position: absolute; top: 10%; right: 22%; width: 25%; height: 25%; border-radius: 50%; background: #7c3aed; border: 2px solid #ddd6fe; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+  </style>
 </head>
 <body>
 
@@ -125,6 +97,7 @@
     </div>
   </div>
 
-  <script src="battle.js"></script>
+  <!-- เติม ?v=3 เพื่อบังคับล้างแคชไฟล์เก่า -->
+  <script src="battle.js?v=3"></script>
 </body>
 </html>
