@@ -72,3 +72,59 @@
   <script src="battle.js"></script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MOBA 3D Practice Arena</title>
+  <link rel="stylesheet" href="battle.css">
+</head>
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <div class="minimap-box interactive" onclick="showMsg('เปิดแผนที่ใหญ่')">
+      <canvas id="minimapCanvas" width="160" height="160"></canvas>
+    </div>
+    <div class="shop-btn interactive" onclick="showMsg('เปิดร้านค้าไอเทม')">🛒<br>0</div>
+
+    <div class="top-bar">
+      <div class="score-box">⏱ 00:05 | <span style="color:#38bdf8">0</span> vs <span style="color:#f87171">0</span></div>
+      <div class="score-box" style="color:#4ade80">3D MOBA | 60 FPS</div>
+      <div class="sys-btn interactive" onclick="window.location.href='index.html'">ออก</div>
+      <div class="sys-btn interactive" onclick="showMsg('ตั้งค่าในเกม')">⚙️</div>
+    </div>
+    <div class="pause-btn interactive" onclick="showMsg('หยุดเกมชั่วคราว')">||</div>
+
+    <div class="right-comms">
+      <div class="comm-circle interactive" onclick="showMsg('โจมตี!')">⚔️</div>
+      <div class="comm-circle interactive" onclick="showMsg('ระวัง!')">!</div>
+      <div class="comm-circle interactive" onclick="showMsg('แชททีม')">💬</div>
+    </div>
+
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+
+    <div class="spell-row">
+      <div class="spell-btn interactive" onclick="recallHome()">Recall</div>
+      <div class="spell-btn interactive" onclick="triggerSkill('Recovery+')">Recovery+</div>
+      <div class="spell-btn interactive" onclick="triggerSkill('Execute')">Execute</div>
+    </div>
+
+    <div class="action-cluster">
+      <div class="btn-sprint interactive" onclick="sprintBoost()">เพิ่มความเร็ว</div>
+      <div class="skill-1 interactive" onclick="triggerSkill('สกิล 1')">สกิล 1</div>
+      <div class="skill-2 interactive" onclick="triggerSkill('สกิล 2')">สกิล 2</div>
+      <div class="skill-3 interactive" onclick="triggerSkill('อัลติ')">อัลติ</div>
+      <div class="btn-minion interactive" onclick="triggerSkill('ตีครีป')">ครีป</div>
+      <div class="btn-tower interactive" onclick="triggerSkill('ตีป้อม')">ป้อม</div>
+      <div class="btn-atk interactive" onclick="triggerSkill('โจมตี')">โจมตี</div>
+    </div>
+  </div>
+
+  <script src="battle.js"></script>
+</body>
+</html>
