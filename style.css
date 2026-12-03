@@ -1,0 +1,199 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 45% 50%, #1e293b 0%, #090d16 100%);
+  color: white;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+}
+
+#rotate-warning {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.96);
+  z-index: 9999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+@media screen and (orientation: portrait) {
+  #rotate-warning { display: flex; }
+}
+
+.hero-center {
+  position: absolute;
+  top: 46%; left: 45%;
+  transform: translate(-50%, -50%);
+  width: clamp(180px, 24vw, 340px);
+  height: clamp(240px, 55vh, 460px);
+  background: rgba(56, 189, 248, 0.15);
+  border: 3px dashed #38bdf8;
+  border-radius: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; font-size: clamp(14px, 1.8vw, 22px); color: #7dd3fc; cursor: pointer;
+}
+
+.profile-box {
+  position: absolute; top: 2.5vh; left: 2vw;
+  display: flex; align-items: center; gap: 1.2vw;
+}
+
+.avatar {
+  width: clamp(54px, 10vh, 86px);
+  height: clamp(54px, 10vh, 86px);
+  background: #f59e0b; border: 3px solid #fef08a; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(12px, 1.8vh, 16px); color: #000; font-weight: bold; cursor: pointer;
+}
+
+.player-info {
+  background: rgba(0, 0, 0, 0.45);
+  padding: 1vh 1.5vw; border-radius: 10px;
+  border-left: 4px solid #f59e0b;
+  font-size: clamp(12px, 2vh, 17px);
+}
+
+.friend-list {
+  position: absolute; top: 16vh; left: 2vw;
+  display: flex; flex-direction: column; gap: 1.8vh;
+}
+
+.friend-circle {
+  width: clamp(42px, 7.5vh, 62px);
+  height: clamp(42px, 7.5vh, 62px);
+  background: #334155; border: 2px solid #94a3b8; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(11px, 1.6vh, 14px); cursor: pointer;
+}
+
+.top-right {
+  position: absolute; top: 2.5vh; right: 2vw;
+  display: flex; align-items: center; gap: 1vw;
+}
+
+.currency {
+  background: rgba(0, 0, 0, 0.6); border: 2px solid #475569;
+  padding: 1vh 1.6vw; border-radius: 30px;
+  font-size: clamp(12px, 2.1vh, 18px); font-weight: bold;
+  white-space: nowrap;
+}
+
+.icon-sq {
+  width: clamp(38px, 6.5vh, 52px);
+  height: clamp(38px, 6.5vh, 52px);
+  background: #475569; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(11px, 1.7vh, 15px); cursor: pointer;
+}
+
+.right-panel {
+  position: absolute; top: 13vh; right: 2vw;
+  display: flex; gap: 1.4vw;
+}
+
+.event-circles {
+  display: flex; flex-direction: column; gap: 2vh;
+}
+
+.circle-btn {
+  width: clamp(54px, 9.5vh, 80px);
+  height: clamp(54px, 9.5vh, 80px);
+  border-radius: 50%;
+  background: #0284c7; border: 3px solid #bae6fd;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(11px, 1.8vh, 15px); font-weight: bold; text-align: center; cursor: pointer;
+}
+
+.banners {
+  display: flex; flex-direction: column; gap: 1.8vh;
+  width: clamp(180px, 22vw, 290px);
+}
+
+.banner-lg {
+  height: clamp(72px, 14vh, 115px);
+  background: #0f766e; border: 2px solid #5eead4; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(13px, 2.2vh, 19px); font-weight: bold; cursor: pointer;
+}
+
+.banner-md {
+  height: clamp(52px, 9.5vh, 80px);
+  background: #3730a3; border: 2px solid #a5b4fc; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(13px, 2.2vh, 19px); font-weight: bold; cursor: pointer;
+}
+
+.banner-row { display: flex; gap: 1vw; }
+
+.banner-sm {
+  flex: 1; height: clamp(56px, 10.5vh, 88px);
+  background: #4338ca; border: 2px solid #818cf8; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(12px, 2vh, 17px); font-weight: bold; cursor: pointer;
+}
+
+.chat-box {
+  position: absolute; bottom: 14.5vh; left: 2vw;
+  width: clamp(240px, 32vw, 420px);
+  height: clamp(32px, 5.5vh, 46px);
+  background: rgba(0, 0, 0, 0.55); border-left: 5px solid #38bdf8;
+  border-radius: 0 8px 8px 0;
+  display: flex; align-items: center; padding-left: 1.2vw;
+  font-size: clamp(12px, 1.9vh, 16px); color: #cbd5e1; cursor: pointer;
+}
+
+.bottom-bar {
+  position: absolute; bottom: 0; left: 0; width: 100%;
+  height: clamp(64px, 12.5vh, 96px);
+  background: rgba(15, 23, 42, 0.94); border-top: 2px solid #334155;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2vw;
+}
+
+.menu-group { display: flex; gap: 1vw; align-items: center; }
+
+.menu-btn {
+  padding: 1.6vh 1.8vw;
+  background: #334155; border: 2px solid #64748b; border-radius: 10px;
+  font-size: clamp(12px, 2.1vh, 18px); font-weight: bold; cursor: pointer;
+  white-space: nowrap;
+}
+
+.mode-diamond {
+  width: clamp(52px, 9.5vh, 76px);
+  height: clamp(52px, 9.5vh, 76px);
+  background: #2563eb; border: 2px solid #93c5fd;
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(11px, 1.8vh, 15px); font-weight: bold; text-align: center; cursor: pointer;
+}
+
+.btn-ranked {
+  height: clamp(52px, 9.5vh, 76px);
+  padding: 0 clamp(20px, 3.5vw, 46px);
+  background: linear-gradient(90deg, #d97706, #f59e0b);
+  border: 3px solid #fef08a; border-radius: 14px;
+  color: #000; font-weight: bold;
+  font-size: clamp(15px, 2.8vh, 24px);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  white-space: nowrap;
+}
+
+.avatar:active, .friend-circle:active, .icon-sq:active, .circle-btn:active,
+.banner-lg:active, .banner-md:active, .banner-sm:active, .menu-btn:active,
+.mode-diamond:active, .btn-ranked:active { transform: scale(0.95); }
