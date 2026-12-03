@@ -11,12 +11,12 @@ window.addEventListener('resize', resize);
 resize();
 
 const mapSize = 2400;
-const spawnPos = { x: 520, y: 1880 };
-const player = { x: spawnPos.x, y: spawnPos.y, speed: 5, angle: -Math.PI / 4, name: 'Sora', lv: 1 };
+const spawnPos = { x: 640, y: 1860 };
+const player = { x: spawnPos.x, y: spawnPos.y, speed: 5, angle: 0, walkCycle: 0, name: 'Sora', lv: 1 };
 
 const towers = [
-  { x: 400, y: 2000, team: 'blue' },
-  { x: 850, y: 1550, team: 'blue' },
+  { x: 480, y: 1880, team: 'blue' },
+  { x: 920, y: 1440, team: 'blue' },
   { x: 300, y: 1200, team: 'blue' },
   { x: 1200, y: 2100, team: 'blue' },
   { x: 1550, y: 850, team: 'red' },
@@ -24,8 +24,9 @@ const towers = [
 ];
 
 let effects = [];
-let statusText = "ลากจอยสติ๊กซ้ายล่างเพื่อบังคับโมเดล 3D เดินในแม็ป";
+let statusText = "ลากจอยสติ๊กซ้ายล่างเพื่อบังคับโมเดล Sora เดินในแม็ป";
 
+// ระบบจอยสติ๊ก
 const joyZone = document.getElementById('joystick-zone');
 const joyKnob = document.getElementById('joystick-knob');
 let joyActive = false, moveX = 0, moveY = 0;
@@ -61,7 +62,7 @@ joyZone.addEventListener('touchend', () => {
 
 function triggerSkill(name) {
   statusText = "ใช้: " + name;
-  effects.push({ x: player.x, y: player.y, r: 20, alpha: 1 });
+  effects.push({ x: player.x, y: player.y, r: 25, alpha: 1 });
 }
 
 function sprintBoost() {
@@ -72,80 +73,164 @@ function sprintBoost() {
 
 function recallHome() {
   player.x = spawnPos.x; player.y = spawnPos.y;
-  statusText = "วาร์ปกลับหน้าป้อมเรียบร้อย!";
+  statusText = "วาร์ปกลับข้างป้อมเรียบร้อย!";
 }
 
 function showMsg(msg) { statusText = msg; }
 
-function draw3DTower(t) {
+// วาดโมเดลป้อมทรงกลีบดอกบัวสีฟ้า-เงิน
+function drawLotusTower(t) {
   const sx = t.x;
   const sy = t.y * 0.65;
-  const mainColor = t.team === 'blue' ? '#0284c7' : '#dc2626';
-  const topColor = t.team === 'blue' ? '#38bdf8' : '#f87171';
+  const isBlue = t.team === 'blue';
+  const mainCol = isBlue ? '#38bdf8' : '#f87171';
+  const darkCol = isBlue ? '#0284c7' : '#b91c1c';
+  const lightCol = isBlue ? '#e0f2fe' : '#fee2e2';
 
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.beginPath(); ctx.ellipse(sx + 25, sy + 12, 48, 28, 0, 0, Math.PI * 2); ctx.fill();
-
-  ctx.fillStyle = '#334155';
-  ctx.beginPath(); ctx.ellipse(sx, sy, 42, 24, 0, 0, Math.PI * 2); ctx.fill();
-
-  ctx.fillStyle = mainColor;
-  ctx.fillRect(sx - 22, sy - 95, 44, 95);
-  ctx.beginPath(); ctx.ellipse(sx, sy, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
-
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath(); ctx.ellipse(sx, sy - 95, 28, 15, 0, 0, Math.PI * 2); ctx.fill();
-
-  const floatY = Math.sin(Date.now() * 0.005) * 5;
-  ctx.fillStyle = topColor;
+  ctx.fillStyle = 'rgba(10, 20, 15, 0.45)';
   ctx.beginPath();
-  ctx.moveTo(sx, sy - 145 + floatY);
-  ctx.lineTo(sx + 16, sy - 122 + floatY);
-  ctx.lineTo(sx, sy - 102 + floatY);
-  ctx.lineTo(sx - 16, sy - 122 + floatY);
-  ctx.closePath();
+  ctx.ellipse(sx + 65, sy + 18, 85, 26, 0.15, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
 
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - 42, sy - 165, 84, 10);
-  ctx.fillStyle = topColor; ctx.fillRect(sx - 40, sy - 163, 80, 6);
+  ctx.fillStyle = '#475569';
+  ctx.beginPath(); ctx.ellipse(sx, sy + 4, 48, 24, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = darkCol;
+  ctx.beginPath(); ctx.ellipse(sx, sy - 2, 42, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = lightCol; ctx.lineWidth = 2; ctx.stroke();
+
+  const grad = ctx.createLinearGradient(sx, sy - 120, sx, sy);
+  grad.addColorStop(0, mainCol);
+  grad.addColorStop(1, 'rgba(2, 132, 199, 0.2)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(sx - 12, sy - 115, 24, 110);
+
+  ctx.fillStyle = darkCol;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - 10);
+  ctx.quadraticCurveTo(sx - 55, sy - 75, sx - 28, sy - 135);
+  ctx.quadraticCurveTo(sx - 10, sy - 80, sx, sy - 10);
+  ctx.fill();
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.strokeStyle = mainCol;
+  ctx.lineWidth = 2.5;
+
+  ctx.beginPath();
+  ctx.moveTo(sx - 8, sy);
+  ctx.bezierCurveTo(sx - 68, sy - 45, sx - 58, sy - 120, sx - 18, sy - 148);
+  ctx.bezierCurveTo(sx - 35, sy - 95, sx - 25, sy - 45, sx - 8, sy);
+  ctx.fill(); ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(sx + 8, sy);
+  ctx.bezierCurveTo(sx + 68, sy - 45, sx + 58, sy - 120, sx + 18, sy - 148);
+  ctx.bezierCurveTo(sx + 35, sy - 95, sx + 25, sy - 45, sx + 8, sy);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = lightCol;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy + 5);
+  ctx.quadraticCurveTo(sx - 26, sy - 55, sx, sy - 118);
+  ctx.quadraticCurveTo(sx + 26, sy - 55, sx, sy + 5);
+  ctx.fill(); ctx.stroke();
+
+  const floatY = Math.sin(Date.now() * 0.005) * 4;
+  ctx.fillStyle = mainCol;
+  ctx.beginPath(); ctx.arc(sx, sy - 145 + floatY, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(sx - 4, sy - 149 + floatY, 4, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(sx - 44, sy - 178, 88, 9);
+  ctx.fillStyle = mainCol;
+  ctx.fillRect(sx - 42, sy - 176, 84, 5);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(sx, sy - 196, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = lightCol; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = mainCol;
+  ctx.fillRect(sx - 5, sy - 201, 10, 10);
 }
-
-function draw3DHero() {
+// วาดโมเดลตัวละคร Sora
+function drawSoraModel() {
   const sx = player.x;
   const sy = player.y * 0.65;
+  const bob = Math.abs(Math.sin(player.walkCycle)) * 4;
 
-  ctx.strokeStyle = player.speed > 5 ? '#38bdf8' : '#22c55e';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(sx, sy, 34, 20, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(10, 20, 15, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(sx - 28, sy + 8, 34, 13, -0.1, 0, Math.PI * 2);
+  ctx.fill();
 
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.beginPath(); ctx.ellipse(sx + 15, sy + 8, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = player.speed > 5 ? '#38bdf8' : 'rgba(134, 239, 172, 0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(sx, sy, 26, 14, 0, 0, Math.PI * 2); ctx.stroke();
 
-  ctx.fillStyle = '#0ea5e9';
-  ctx.fillRect(sx - 15, sy - 48, 30, 46);
-  ctx.beginPath(); ctx.ellipse(sx, sy - 2, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+  const legSwing = Math.sin(player.walkCycle) * 6;
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sx - 5, sy - 24 - bob); ctx.lineTo(sx - 7 - legSwing, sy - 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx + 5, sy - 24 - bob); ctx.lineTo(sx + 7 + legSwing, sy - 2); ctx.stroke();
 
-  ctx.fillStyle = '#f59e0b';
-  ctx.beginPath(); ctx.ellipse(sx, sy - 46, 19, 10, 0, 0, Math.PI * 2); ctx.fill();
+  const floatItem = Math.sin(Date.now() * 0.006) * 4;
+  ctx.fillStyle = '#fde047';
+  ctx.beginPath();
+  ctx.moveTo(sx - 22, sy - 58 + floatItem);
+  ctx.lineTo(sx - 14, sy - 44 + floatItem);
+  ctx.lineTo(sx - 22, sy - 34 + floatItem);
+  ctx.lineTo(sx - 30, sy - 44 + floatItem);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke();
 
-  ctx.fillStyle = '#fef08a';
-  ctx.beginPath(); ctx.arc(sx, sy - 64, 14, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.moveTo(sx - 12, sy - 48 - bob);
+  ctx.lineTo(sx + 12, sy - 48 - bob);
+  ctx.lineTo(sx + 15, sy - 22 - bob);
+  ctx.lineTo(sx - 15, sy - 22 - bob);
+  ctx.closePath();
+  ctx.fill();
 
-  const wx = sx + Math.cos(player.angle) * 28;
-  const wy = (sy - 32) + Math.sin(player.angle) * 18;
-  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(sx, sy - 32); ctx.lineTo(wx, wy); ctx.stroke();
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect(sx - 12, sy - 36 - bob, 24, 6);
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+  ctx.strokeRect(sx - 11, sy - 48 - bob, 22, 24);
 
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(player.name, sx, sy - 98);
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - 38, sy - 90, 76, 10);
-  ctx.fillStyle = '#22c55e'; ctx.fillRect(sx - 36, sy - 88, 72, 6);
-  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(sx - 45, sy - 85, 10, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.font = '11px sans-serif'; ctx.fillText(player.lv, sx - 45, sy - 81);
+  ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(sx + 11, sy - 45 - bob); ctx.lineTo(sx + 22, sy - 34 - bob); ctx.stroke();
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(sx + 24, sy - 34 - bob, 11, -0.5, 1.8); ctx.stroke();
+
+  ctx.fillStyle = '#ffedd5';
+  ctx.beginPath(); ctx.arc(sx, sy - 58 - bob, 10, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.arc(sx, sy - 60 - bob, 11, Math.PI, 0); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(sx - 6, sy - 62 - bob);
+  ctx.quadraticCurveTo(sx - 22, sy - 55 - bob, sx - 16, sy - 38 - bob);
+  ctx.quadraticCurveTo(sx - 10, sy - 48 - bob, sx - 4, sy - 56 - bob);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(player.name, sx, sy - 92);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(sx - 36, sy - 84, 76, 9);
+  ctx.fillStyle = '#65a30d';
+  ctx.fillRect(sx - 34, sy - 82, 72, 5);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(sx - 43, sy - 80, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(player.lv, sx - 43, sy - 76);
 }
 
+// วาดมินิแม็ปมุมซ้ายบน
 function drawMinimap() {
   const w = miniCanvas.width, h = miniCanvas.height;
   miniCtx.fillStyle = '#1b382c';
@@ -168,14 +253,18 @@ function drawMinimap() {
   miniCtx.strokeStyle = '#fff'; miniCtx.lineWidth = 1.5; miniCtx.stroke();
 }
 
+// ลูปหลักของเกม
 function gameLoop() {
   if (moveX !== 0 || moveY !== 0) {
     player.x = Math.max(120, Math.min(mapSize - 120, player.x + moveX * player.speed));
     player.y = Math.max(120, Math.min(mapSize - 120, player.y + moveY * player.speed));
     player.angle = Math.atan2(moveY, moveX);
+    player.walkCycle += 0.25;
+  } else {
+    player.walkCycle = 0;
   }
 
-  const camX = player.x - canvas.width / 2;
+  const camX = player.x - canvas.width / 2 + 60;
   const camY = (player.y * 0.65) - canvas.height / 2;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -185,21 +274,20 @@ function gameLoop() {
   ctx.save();
   ctx.scale(1, 0.65);
 
-  ctx.fillStyle = '#1b382c';
+  ctx.fillStyle = '#2f4836';
   ctx.fillRect(0, 0, mapSize, mapSize);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 2;
-  for (let i = 0; i <= mapSize; i += 120) {
-    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, mapSize); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(mapSize, i); ctx.stroke();
-  }
-
-  ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 150;
+  ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 160;
   ctx.beginPath(); ctx.moveTo(150, 150); ctx.lineTo(2250, 2250); ctx.stroke();
 
-  ctx.strokeStyle = '#57534e'; ctx.lineWidth = 170; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 210; ctx.lineJoin = 'round';
   ctx.strokeRect(220, 220, mapSize - 440, mapSize - 440);
   ctx.beginPath(); ctx.moveTo(220, 2180); ctx.lineTo(2180, 220); ctx.stroke();
+
+  ctx.strokeStyle = '#3f6249'; ctx.lineWidth = 230;
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.beginPath(); ctx.moveTo(220, 2180); ctx.lineTo(2180, 220); ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
 
   effects.forEach((ef, idx) => {
     ctx.strokeStyle = `rgba(56, 189, 248, ${ef.alpha})`; ctx.lineWidth = 6;
@@ -216,16 +304,11 @@ function gameLoop() {
   ].sort((a, b) => a.y - b.y);
 
   renderables.forEach(obj => {
-    if (obj.type === 'tower') draw3DTower(obj.data);
-    else draw3DHero();
+    if (obj.type === 'tower') drawLotusTower(obj.data);
+    else drawSoraModel();
   });
 
   ctx.restore();
-
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.fillRect(canvas.width / 2 - 180, 15, 360, 30);
-  ctx.fillStyle = '#fef08a'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(statusText, canvas.width / 2, 35);
 
   drawMinimap();
   requestAnimationFrame(gameLoop);
