@@ -10,6 +10,163 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+// มาตราส่วน 200x200 เมตร (1 เมตร = 20 พิกเซล -> 4000x4000 px)
+const METER = 20;
+const mapSize = 200 * METER; // 4000 px
+
+// จุดเกิดทีมฝั่งเรา (ซ้ายล่าง: x=50m, y=155m)
+const spawnPos = { x: 50 * METER, y: 155 * METER };
+const player = {
+  x: spawnPos.x, y: spawnPos.y,
+  radius: 0.9 * METER, // ฮิตบ็อกซ์ตัวละครรัศมี 0.9 เมตร
+  speed: 6.5, angle: 0, walkCycle: 0, name: 'Sora', lv: 1
+};
+
+// ป้อมปราการทั้ง 2 ฝั่ง (พร้อมฮิตบ็อกซ์รัศมี 2 เมตร)
+const towers = [
+  { x: 42 * METER, y: 158 * METER, r: 2.1 * METER, team: 'blue' },
+  { x: 78 * METER, y: 122 * METER, r: 2.1 * METER, team: 'blue' },
+  { x: 24 * METER, y: 95 * METER,  r: 2.1 * METER, team: 'blue' },
+  { x: 105 * METER, y: 176 * METER, r: 2.1 * METER, team: 'blue' },
+  { x: 122 * METER, y: 78 * METER, r: 2.1 * METER, team: 'red' },
+  { x: 158 * METER, y: 42 * METER, r: 2.1 * METER, team: 'red' }
+];
+
+// มอนสเตอร์บัฟสีฟ้าฝั่งทีมเรา (ป่าบน 1 ตัว, ป่าล่าง 1 ตัว)
+const blueBuffs = [
+  { x: 48 * METER, y: 82 * METER, r: 1.6 * METER, hp: 100, maxHp: 100, name: 'บัฟฟ้า (ป่าบน)' },
+  { x: 118 * METER, y: 152 * METER, r: 1.6 * METER, hp: 100, maxHp: 100, name: 'บัฟฟ้า (ป่าล่าง)' }
+];
+
+// ฮิตบ็อกซ์กำแพงหินกั้นโซนป่า (วงกลมบาเรียป้องกันเดินทะลุกำแพงป่า)
+const barriers = [
+  // กำแพงป่าบนฝั่งเรา
+  { x: 38 * METER, y: 65 * METER, r: 7 * METER },
+  { x: 65 * METER, y: 92 * METER, r: 6.5 * METER },
+  { x: 36 * METER, y: 105 * METER, r: 5.5 * METER },
+  // กำแพงป่าล่างฝั่งเรา
+  { x: 95 * METER, y: 135 * METER, r: 6.5 * METER },
+  { x: 135 * METER, y: 162 * METER, r: 7 * METER },
+  { x: 95 * METER, y: 164 * METER, r: 5.5 * METER },
+  // กำแพงป่าฝั่งศัตรู
+  { x: 135 * METER, y: 65 * METER, r: 7 * METER },
+  { x: 162 * METER, y: 135 * METER, r: 7 * METER }
+];
+
+// ต้นไม้และพุ่มหญ้าตกแต่งป่า (สร้างตำแหน่งอัตโนมัติรอบบาเรีย)
+const trees = [];
+barriers.forEach(b => {
+  for (let i = 0; i < 6; i++) {
+    const ang = (Math.PI * 2 / 6) * i;
+    trees.push({
+      x: b.x + Math.cos(ang) * (b.r - 1.5 * METER),
+      y: b.y + Math.sin(ang) * (b.r - 1.5 * METER),
+      size: 2.2 * METER
+    });
+  }
+});
+
+let effects = [];
+let statusText = "แม็ป 200x200 ม. | สำรวจบัฟฟ้าป่าบนและป่าล่างได้เลย";
+
+// ระบบจอยสติ๊ก
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+let joyActive = false, moveX = 0, moveY = 0;
+
+function handleJoy(e) {
+  e.preventDefault();
+  const rect = joyZone.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const maxDist = rect.width / 2;
+
+  let dx = touch.clientX - centerX;
+  let dy = touch.clientY - centerY;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist > maxDist) {
+    dx = (dx / dist) * maxDist;
+    dy = (dy / dist) * maxDist;
+  }
+
+  joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  moveX = dx / maxDist;
+  moveY = dy / maxDist;
+}
+
+joyZone.addEventListener('touchstart', (e) => { joyActive = true; handleJoy(e); });
+joyZone.addEventListener('touchmove', (e) => { if (joyActive) handleJoy(e); });
+joyZone.addEventListener('touchend', () => {
+  joyActive = false; moveX = 0; moveY = 0;
+  joyKnob.style.transform = 'translate(-50%, -50%)';
+});
+
+function triggerSkill(name) {
+  statusText = "ใช้: " + name;
+  effects.push({ x: player.x, y: player.y, r: 25, alpha: 1 });
+  // เช็กโจมตีโดนบัฟฟ้าในระยะ 4 เมตร
+  blueBuffs.forEach(b => {
+    if (b.hp > 0 && Math.hypot(player.x - b.x, player.y - b.y) < 4.5 * METER) {
+      b.hp = Math.max(0, b.hp - 25);
+      statusText = b.hp > 0 ? `โจมตี ${b.name}! เลือดเหลือ ${b.hp}%` : `สังหาร ${b.name} สำเร็จ! ได้รับบัฟฟื้นฟูมานา`;
+    }
+  });
+}
+
+function sprintBoost() {
+  player.speed = 11;
+  statusText = "เปิดใช้งาน: เพิ่มความเร็ว (3 วิ)";
+  setTimeout(() => { player.speed = 6.5; }, 3000);
+}
+
+function recallHome() {
+  player.x = spawnPos.x; player.y = spawnPos.y;
+  statusText = "วาร์ปกลับฐาน (50m, 155m) เรียบร้อย!";
+}
+
+function showMsg(msg) { statusText = msg; }
+
+// ระบบคำนวณการชนฮิตบ็อกซ์บาเรีย (ดันตัวละครออกและไหลเลียบกำแพงได้)
+function resolveCollisions() {
+  // 1. ขอบแม็ป 200x200 เมตร (เว้นขอบกำแพง 8 เมตร)
+  const margin = 8 * METER;
+  player.x = Math.max(margin, Math.min(mapSize - margin, player.x));
+  player.y = Math.max(margin, Math.min(mapSize - margin, player.y));
+
+  // 2. รวมสิ่งกีดขวางที่มีฮิตบ็อกซ์ทั้งหมด (กำแพงป่า + ป้อมปราการ + บัฟฟ้า)
+  const obstacles = [
+    ...barriers,
+    ...towers,
+    ...blueBuffs.filter(b => b.hp > 0)
+  ];
+
+  obstacles.forEach(obs => {
+    const dx = player.x - obs.x;
+    const dy = player.y - obs.y;
+    const dist = Math.hypot(dx, dy);
+    const minDist = player.radius + obs.r;
+
+    if (dist < minDist && dist > 0) {
+      const overlap = minDist - dist;
+      player.x += (dx / dist) * overlap;
+      player.y += (dy / dist) * overlap;
+    }
+  });
+}
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const miniCanvas = document.getElementById('minimapCanvas');
+const miniCtx = miniCanvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
 const mapSize = 2400;
 const spawnPos = { x: 640, y: 1860 };
 const player = { x: spawnPos.x, y: spawnPos.y, speed: 5, angle: 0, walkCycle: 0, name: 'Sora', lv: 1 };
